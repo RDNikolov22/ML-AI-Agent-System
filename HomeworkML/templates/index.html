@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie AI Assistant</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(180deg, #eaf4ff 0%, #d9ecff 100%);
+            color: #16324f;
+            min-height: 100vh;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        .hero {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(140, 190, 255, 0.45);
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(93, 144, 255, 0.18);
+            padding: 36px;
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 0 0 28px;
+            font-size: 48px;
+            font-weight: 800;
+            color: #1e4f8f;
+            letter-spacing: -0.02em;
+        }
+
+        .title .icon {
+            font-size: 42px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 26px;
+        }
+
+        .search-row input {
+            flex: 1;
+            height: 62px;
+            padding: 0 22px;
+            border: 1px solid #bfdcff;
+            border-radius: 18px;
+            background: #ffffff;
+            color: #16324f;
+            font-size: 18px;
+            outline: none;
+            box-shadow: inset 0 1px 2px rgba(30, 79, 143, 0.04);
+            transition: 0.2s ease;
+        }
+
+        .search-row input:focus {
+            border-color: #78b8ff;
+            box-shadow: 0 0 0 4px rgba(120, 184, 255, 0.18);
+        }
+
+        .search-row button {
+            height: 62px;
+            padding: 0 28px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #78bfff 0%, #4d9cff 100%);
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(77, 156, 255, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .search-row button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(77, 156, 255, 0.34);
+        }
+
+        .section-card {
+            background: linear-gradient(180deg, #f9fcff 0%, #eef7ff 100%);
+            border: 1px solid #d3e8ff;
+            border-radius: 22px;
+            padding: 24px;
+            margin-top: 22px;
+        }
+
+        .section-title {
+            margin: 0 0 16px;
+            font-size: 24px;
+            color: #255b9a;
+            font-weight: 800;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .movie-card {
+            background: #ffffff;
+            border: 1px solid #d8ebff;
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 10px 24px rgba(115, 169, 255, 0.12);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 30px rgba(115, 169, 255, 0.2);
+        }
+
+        .movie-title {
+            margin: 0 0 10px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #1d4d86;
+        }
+
+        .movie-meta {
+            margin: 6px 0;
+            font-size: 15px;
+            color: #4d6f96;
+        }
+
+        .movie-rating {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #e7f3ff;
+            color: #1b66b1;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .examples-list,
+        .history-list {
+            margin: 0;
+            padding-left: 20px;
+            color: #355a82;
+            line-height: 1.9;
+            font-size: 16px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            color: #56779f;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            color: #55779d;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        @media (max-width: 700px) {
+            .title {
+                font-size: 34px;
+            }
+
+            .search-row {
+                flex-direction: column;
+            }
+
+            .search-row button,
+            .search-row input {
+                width: 100%;
+            }
+
+            .hero {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="hero">
+            <h1 class="title"><span class="icon">🎬</span> Movie AI Assistant</h1>
+
+            <form method="POST" class="search-row">
+                <input type="text" name="query" placeholder="Ask about movies..." required>
+                <button type="submit">Ask</button>
+            </form>
+
+            <div class="section-card">
+                <h2 class="section-title">Results</h2>
+
+                {% if movies %}
+                    <div class="results-grid">
+                        {% for m in movies %}
+                            <div class="movie-card">
+                                <h3 class="movie-title">{{ m.title }}</h3>
+                                <p class="movie-meta"><strong>Genre:</strong> {{ m.genre }}</p>
+                                <p class="movie-meta"><strong>Year:</strong> {{ m.year }}</p>
+                                <div class="movie-rating">⭐ {{ m.rating }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">No results yet. Ask something like “Find sci-fi movies” or “Movies after 2010”.</p>
+                {% endif %}
+            </div>
+
+            <div class="section-card">
+                <h2 class="section-title">Example Questions</h2>
+                <ul class="examples-list">
+                    <li>Find sci-fi movies</li>
+                    <li>Actors in Inception</li>
+                    <li>Movies after 2010</li>
+                    <li>Who played in Titanic?</li>
+                    <li>Suggest a mind-bending movie</li>
+                </ul>
+            </div>
+
+            <div class="section-card">
+                <h2 class="section-title">History</h2>
+                {% if history %}
+                    <ul class="history-list">
+                        {% for h in history %}
+                            <li>{{ h }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-state">Your recent searches will appear here.</p>
+                {% endif %}
+            </div>
+
+            <div class="footer">
+                Collections used: Movies & Actors
+            </div>
+        </div>
+    </div>
+</body>
+</html>
